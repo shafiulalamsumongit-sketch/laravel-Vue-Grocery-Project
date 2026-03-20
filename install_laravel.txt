@@ -1,0 +1,10 @@
+
+php artisan install:api
+
+testcustomer@gmail.com
+
+
+
+
+
+
