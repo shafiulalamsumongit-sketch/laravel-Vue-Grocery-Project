@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\DB;
 use App\Models\CartItem;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -34,7 +35,7 @@ class CartController extends Controller
 
         $item = CartItem::updateOrCreate(
             ['user_id' => $request->user()->id, 'product_id' => $product->id],
-            ['quantity' => \DB::raw('quantity + ' . $request->quantity), 'price' => $product->current_price]
+            ['quantity' => DB::raw('quantity + ' . $request->quantity), 'price' => $product->current_price]
         );
 
         return response()->json(['message' => 'Added to cart', 'item' => $item->load('product')]);
@@ -73,7 +74,7 @@ class CartController extends Controller
         foreach ($guestItems as $guestItem) {
             CartItem::updateOrCreate(
                 ['user_id' => $request->user()->id, 'product_id' => $guestItem->product_id],
-                ['quantity' => \DB::raw('COALESCE(quantity, 0) + ' . $guestItem->quantity), 'price' => $guestItem->price]
+                ['quantity' => DB::raw('COALESCE(quantity, 0) + ' . $guestItem->quantity), 'price' => $guestItem->price]
             );
         }
 

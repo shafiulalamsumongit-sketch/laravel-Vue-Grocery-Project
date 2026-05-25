@@ -1,11 +1,11 @@
 # VueMart — Vue.js 3 Frontend
 
-Vue 3 + Vite + Pinia SPA for the VueMart e-commerce platform.
+Vue 3 + Vite + Pinia SPA for the FreshBasket  e-commerce platform.
 
 ## Requirements
 - Node.js 18+
 - npm or pnpm
-- VueMart Laravel backend running
+- FreshBasket  Laravel backend running
 
 ## Installation
 

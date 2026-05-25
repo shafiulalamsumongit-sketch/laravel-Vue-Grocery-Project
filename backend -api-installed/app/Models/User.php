@@ -17,6 +17,8 @@ class User extends Authenticatable
         'password',
         'phone',
         'is_guest',
+        'is_admin',
+        'is_banned',
     ];
 
     protected $hidden = [
@@ -26,8 +28,10 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
-        'password' => 'hashed',
-        'is_guest' => 'boolean',
+        'password'          => 'hashed',
+        'is_guest'          => 'boolean',
+        'is_admin'          => 'boolean',
+        'is_banned'         => 'boolean',
     ];
 
     public function orders()

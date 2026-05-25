@@ -1,0 +1,18 @@
+Admin Credentials & URLs
+🌐 URLs
+WhatURLStorefront
+http://localhost:5173
+
+Admin Panelhttp://localhost:5173/admin
+
+Admin Loginhttp://localhost:5173/admin/login
+
+Backend API
+http://localhost:8000
+
+🔐 Default Admin Login
+FieldValueEmail
+
+admin@freshbasket.com
+
+Password  Admin@123

@@ -2,22 +2,21 @@
   "name": "fresh-basket-frontend",
   "version": "1.0.0",
   "description": "Fresh Basket Grocery Store - Vue 3 Frontend",
-  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "vue": "^3.4.0",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.0",
+    "axios": "^1.6.0",
+    "@stripe/stripe-js": "^4.0.0",
     "@headlessui/vue": "^1.7.0",
     "@heroicons/vue": "^2.1.0",
-    "@stripe/stripe-js": "^4.0.0",
-    "axios": "^1.6.0",
-    "pinia": "^2.1.0",
-    "vue": "^3.4.0",
-    "vue-loading-overlay": "^6.0.6",
-    "vue-router": "^4.3.0",
-    "vue-toastification": "^2.0.0-rc.5"
+    "vue-toastification": "^2.0.0-rc.5",
+    "vue3-loading-overlay": "^4.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.0",
