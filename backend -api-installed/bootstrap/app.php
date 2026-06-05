@@ -7,41 +7,36 @@ use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
+        web:      __DIR__ . '/../routes/web.php',
+        api:      __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
-        health: '/up',
-        then: function () {
-            // Admin routes share the same 'api' middleware group (stateless, no CSRF)
-            \Illuminate\Support\Facades\Route::middleware('api')
-                ->prefix('api')
-                ->group(base_path('routes/admin.php'));
-        },
+        health:   '/up',
+        // ── Admin routes are loaded inside routes/api.php via require ──
+        // Do NOT use then: with ->prefix('api') here — that double-prefixes
+        // the routes to /api/api/admin/... instead of /api/admin/...
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-        // ── Exclude ALL /api/* routes from CSRF verification ──────────────
-        // This is the key fix — API routes use token auth, not session cookies
+        // Exclude ALL /api/* from CSRF — we use Bearer token auth
         $middleware->validateCsrfTokens(except: [
             'api/*',
             'sanctum/csrf-cookie',
         ]);
 
-        // ── Register custom middleware aliases ────────────────────────────
+        // Register middleware aliases
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
 
-        // ── Append CORS headers to every response ─────────────────────────
+        // CORS for all responses
         $middleware->append(\Illuminate\Http\Middleware\HandleCors::class);
 
-        // ── Trust proxies (needed for Nginx/load balancer deployments) ────
+        // Trust all proxies (Nginx / load balancer deployments)
         $middleware->trustProxies(at: '*');
 
     })
     ->withExceptions(function (Exceptions $exceptions) {
 
-        // Return JSON for all API exceptions
         $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
             if ($request->is('api/*')) {
                 return response()->json(['message' => 'Unauthenticated.'], 401);

@@ -18,15 +18,16 @@ class CategoryController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:categories,name',
+            'name'        => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
-            'is_active' => 'boolean',
-            'sort_order' => 'integer',
-            'image' => 'nullable|image|max:2048',
+            'is_active'   => 'nullable|in:0,1,true,false',
+            'sort_order'  => 'nullable|integer',
+            'image'       => 'nullable|image|max:2048',
         ]);
 
-        $data = $request->except('image');
+        $data         = $request->except('image');
         $data['slug'] = Str::slug($request->name);
+        $data['is_active'] = filter_var($request->input('is_active', true), FILTER_VALIDATE_BOOLEAN);
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('categories', 'public');
@@ -42,17 +43,21 @@ class CategoryController extends Controller
         $category = Category::findOrFail($id);
 
         $request->validate([
-            'name' => 'sometimes|string|max:255|unique:categories,name,' . $id,
+            'name'        => 'sometimes|string|max:255|unique:categories,name,' . $id,
             'description' => 'nullable|string',
-            'is_active' => 'boolean',
-            'sort_order' => 'integer',
-            'image' => 'nullable|image|max:2048',
+            'is_active'   => 'nullable|in:0,1,true,false',
+            'sort_order'  => 'nullable|integer',
+            'image'       => 'nullable|image|max:2048',
         ]);
 
         $data = $request->except('image');
 
         if ($request->has('name')) {
             $data['slug'] = Str::slug($request->name);
+        }
+
+        if ($request->has('is_active')) {
+            $data['is_active'] = filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN);
         }
 
         if ($request->hasFile('image')) {
@@ -69,7 +74,9 @@ class CategoryController extends Controller
         $category = Category::withCount('products')->findOrFail($id);
 
         if ($category->products_count > 0) {
-            return response()->json(['message' => 'Cannot delete category with products. Move or delete products first.'], 422);
+            return response()->json([
+                'message' => 'Cannot delete category with products. Move or delete products first.'
+            ], 422);
         }
 
         $category->delete();

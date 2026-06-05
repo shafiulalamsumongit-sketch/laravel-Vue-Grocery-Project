@@ -34,7 +34,7 @@ class ProductController extends Controller
         }
 
         $sort = $request->get('sort', 'name');
-        $dir = $request->get('dir', 'asc');
+        $dir  = $request->get('dir', 'asc');
         $query->orderBy($sort, $dir);
 
         return response()->json($query->paginate($request->get('per_page', 20)));
@@ -49,21 +49,26 @@ class ProductController extends Controller
     {
         $request->validate([
             'category_id' => 'required|exists:categories,id',
-            'name' => 'required|string|max:255',
+            'name'        => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'sale_price' => 'nullable|numeric|min:0|lt:price',
-            'stock' => 'required|integer|min:0',
-            'unit' => 'required|string',
-            'is_featured' => 'boolean',
-            'is_active' => 'boolean',
-            'origin' => 'nullable|string',
-            'weight' => 'nullable|numeric',
-            'image' => 'nullable|image|max:2048',
+            'price'       => 'required|numeric|min:0',
+            'sale_price'  => 'nullable|numeric|min:0',
+            'stock'       => 'required|integer|min:0',
+            'unit'        => 'required|string',
+            // Accept "true"/"false"/"1"/"0"/true/false (multipart sends strings)
+            'is_featured' => 'nullable|in:0,1,true,false',
+            'is_active'   => 'nullable|in:0,1,true,false',
+            'origin'      => 'nullable|string',
+            'weight'      => 'nullable|numeric',
+            'image'       => 'nullable|image|max:2048',
         ]);
 
-        $data = $request->except('image');
+        $data         = $request->except('image');
         $data['slug'] = $this->uniqueSlug($request->name);
+
+        // Cast string booleans coming from multipart/form-data
+        $data['is_featured'] = filter_var($request->input('is_featured', false), FILTER_VALIDATE_BOOLEAN);
+        $data['is_active']   = filter_var($request->input('is_active', true),  FILTER_VALIDATE_BOOLEAN);
 
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('products', 'public');
@@ -83,23 +88,31 @@ class ProductController extends Controller
 
         $request->validate([
             'category_id' => 'sometimes|exists:categories,id',
-            'name' => 'sometimes|string|max:255',
+            'name'        => 'sometimes|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'sometimes|numeric|min:0',
-            'sale_price' => 'nullable|numeric|min:0',
-            'stock' => 'sometimes|integer|min:0',
-            'unit' => 'sometimes|string',
-            'is_featured' => 'boolean',
-            'is_active' => 'boolean',
-            'origin' => 'nullable|string',
-            'weight' => 'nullable|numeric',
-            'image' => 'nullable|image|max:2048',
+            'price'       => 'sometimes|numeric|min:0',
+            'sale_price'  => 'nullable|numeric|min:0',
+            'stock'       => 'sometimes|integer|min:0',
+            'unit'        => 'sometimes|string',
+            'is_featured' => 'nullable|in:0,1,true,false',
+            'is_active'   => 'nullable|in:0,1,true,false',
+            'origin'      => 'nullable|string',
+            'weight'      => 'nullable|numeric',
+            'image'       => 'nullable|image|max:2048',
         ]);
 
         $data = $request->except('image');
 
         if ($request->has('name') && $request->name !== $product->name) {
             $data['slug'] = $this->uniqueSlug($request->name, $product->id);
+        }
+
+        // Cast string booleans
+        if ($request->has('is_featured')) {
+            $data['is_featured'] = filter_var($request->input('is_featured'), FILTER_VALIDATE_BOOLEAN);
+        }
+        if ($request->has('is_active')) {
+            $data['is_active'] = filter_var($request->input('is_active'), FILTER_VALIDATE_BOOLEAN);
         }
 
         if ($request->hasFile('image')) {
@@ -116,15 +129,14 @@ class ProductController extends Controller
 
     public function destroy($id)
     {
-        $product = Product::findOrFail($id);
-        $product->delete(); // soft delete
+        Product::findOrFail($id)->delete();
         return response()->json(['message' => 'Product deleted']);
     }
 
     public function bulkAction(Request $request)
     {
         $request->validate([
-            'ids' => 'required|array',
+            'ids'    => 'required|array',
             'action' => 'required|in:activate,deactivate,delete,feature,unfeature',
         ]);
 
@@ -144,7 +156,7 @@ class ProductController extends Controller
     public function adjustStock(Request $request, $id)
     {
         $request->validate([
-            'stock' => 'required|integer|min:0',
+            'stock'  => 'required|integer|min:0',
             'reason' => 'nullable|string',
         ]);
 
@@ -156,11 +168,15 @@ class ProductController extends Controller
 
     private function uniqueSlug(string $name, $excludeId = null): string
     {
-        $slug = Str::slug($name);
+        $slug     = Str::slug($name);
         $original = $slug;
-        $i = 1;
+        $i        = 1;
 
-        while (Product::where('slug', $slug)->when($excludeId, fn($q) => $q->where('id', '!=', $excludeId))->exists()) {
+        while (
+            Product::where('slug', $slug)
+                ->when($excludeId, fn($q) => $q->where('id', '!=', $excludeId))
+                ->exists()
+        ) {
             $slug = $original . '-' . $i++;
         }
 

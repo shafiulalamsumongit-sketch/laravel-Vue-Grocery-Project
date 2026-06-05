@@ -85,3 +85,9 @@ Route::prefix('v1')->group(function () {
     });
 
 });
+
+// ── Admin Routes ──────────────────────────────────────────────────────────────
+// Loaded here so they share the same 'api' middleware group (prefix: /api)
+// and are NOT caught by web.php's catch-all.
+// admin.php adds its own prefix('admin') → final path: /api/admin/...
+require __DIR__ . '/admin.php';

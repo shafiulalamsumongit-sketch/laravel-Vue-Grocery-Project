@@ -96,7 +96,10 @@ function openEdit(c)  { editing.value = c; form.value = { ...c }; imageFile.valu
 async function save() {
   saving.value = true
   const fd = new FormData()
-  Object.entries(form.value).forEach(([k, v]) => fd.append(k, v))
+  Object.entries(form.value).forEach(([k, v]) => {
+    if (v === null) return
+    fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : v)
+  })
   if (imageFile.value) fd.append('image', imageFile.value)
   try {
     if (editing.value) await adminCategoryAPI.update(editing.value.id, fd)

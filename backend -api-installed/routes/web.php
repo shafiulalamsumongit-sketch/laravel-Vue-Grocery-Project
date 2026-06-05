@@ -2,7 +2,18 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Storefront SPA catch-all — Vue Router handles all frontend routing
-Route::get('/{any}', function () {
-    return response()->json(['message' => 'FreshBasket API — use /api/v1/ endpoints.']);
-})->where('any', '.*');
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+| This backend is a pure API — there are no web views to serve.
+| The Vue 3 SPA is served separately by Vite (dev) or a CDN (prod).
+|
+| DO NOT add a catch-all here — it would intercept /api/* requests
+| that haven't matched yet and return the wrong response.
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', function () {
+    return view('welcome');
+});

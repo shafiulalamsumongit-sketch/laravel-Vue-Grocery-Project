@@ -232,7 +232,10 @@ function onImageChange(e) { imageFile.value = e.target.files[0] }
 async function saveProduct() {
   saving.value = true
   const fd = new FormData()
-  Object.entries(form.value).forEach(([k, v]) => { if (v !== null && v !== '') fd.append(k, v) })
+  Object.entries(form.value).forEach(([k, v]) => {
+    if (v === null || v === '') return
+    fd.append(k, typeof v === 'boolean' ? (v ? '1' : '0') : v)
+  })
   if (imageFile.value) fd.append('image', imageFile.value)
   try {
     if (editingProduct.value) await adminProductAPI.update(editingProduct.value.id, fd)
